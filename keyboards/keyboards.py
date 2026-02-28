@@ -1,33 +1,42 @@
-from aiogram.types import KeyboardButton, ReplyKeyboardMarkup
-from aiogram.utils.keyboard import ReplyKeyboardBuilder
-from lexicon.lexicon import LEXICON_RU
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.utils.keyboard import InlineKeyboardBuilder
+from aiogram import types
 
-# ------- Создаём клавиатуру через ReplyKeyboardBuilder -------
 
-# Создаём кнопки с ответами согласия и отказа
-button_yes = KeyboardButton(text=LEXICON_RU["yes_button"])
-button_no = KeyboardButton(text=LEXICON_RU["no_button"])
 
-# Инициализируем билдер для клавиатуры с кнопками "✅ Давай" и "Не хочу!"
-yes_no_kb_builder = ReplyKeyboardBuilder()
 
-# Добавляем кнопки в билдер с аргументом width=2
-yes_no_kb_builder.row(button_yes, button_no, width=2)
+def main_menu():
+    builder = InlineKeyboardBuilder()
+    builder.button(text="🎨 Рисовать", callback_data="draw_pic")
+    builder.button(text="⚙️ Настройки", callback_data="params")
+    builder.adjust(2)
+    return builder.as_markup()
 
-# Создаём клавиатуру с кнопками "✅ Давай!" и "Не хочу!"
-yes_no_kb: ReplyKeyboardMarkup = yes_no_kb_builder.as_markup(
-    one_time_keyboard=True, resize_keyboard=True
-)
+def params_menu():
+    builder = InlineKeyboardBuilder()
+    builder.row(types.InlineKeyboardButton(text="📏 Разрешение", callback_data="params_res"))
+    builder.row(types.InlineKeyboardButton(text="👣 Шаги (Steps)", callback_data="params_steps"))
+    builder.row(types.InlineKeyboardButton(text="📊 Текущие настройки", callback_data="params_status")) # Исправлено
+    builder.row(types.InlineKeyboardButton(text="⬅️ Назад в главное меню", callback_data="menu_main")) # Исправлено
+    return builder.as_markup()
 
-# ------- Создаём игровую клавиатуру без использования билдера -------
+def res_menu():
+    builder = InlineKeyboardBuilder()
+    resolutions = [
+        ("1:1 Малый", "448x448"), ("1:1 Стандарт", "512x512"), ("1:1 Большой", "768x768"),
+        ("2:3 Портрет", "512x768"), ("9:16 iPhone", "512x912"),
+        ("3:2 Альбом", "768x512"), ("16:9 Кино", "912x512"), ("21:9 Панорама", "1024x448")
+    ]
+    for txt, val in resolutions:
+        builder.add(types.InlineKeyboardButton(text=txt, callback_data=f"set_res_{val}"))
+    builder.adjust(2)
+    builder.row(types.InlineKeyboardButton(text="⬅️ Назад", callback_data="params")) # Исправлено
+    return builder.as_markup()
 
-# Создаём кнопки игровой клавиатуры
-button_1 = KeyboardButton(text=LEXICON_RU["rock"])
-button_2 = KeyboardButton(text=LEXICON_RU["scissors"])
-button_3 = KeyboardButton(text=LEXICON_RU["paper"])
-
-# Создаём игровую клавиатуру с кнопками "Камень 🗿",
-# "Ножницы ✂️" и "Бумага 📜" как список списков
-game_kb = ReplyKeyboardMarkup(
-    keyboard=[[button_1], [button_2], [button_3]], resize_keyboard=True
-)
+def steps_menu():
+    builder = InlineKeyboardBuilder()
+    for s in [15, 20, 25, 30, 40, 50]:
+        builder.add(types.InlineKeyboardButton(text=str(s), callback_data=f"set_steps_{s}"))
+    builder.adjust(3)
+    builder.row(types.InlineKeyboardButton(text="⬅️ Назад", callback_data="params")) # Исправлено
+    return builder.as_markup()
